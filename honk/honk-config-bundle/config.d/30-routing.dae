@@ -1,30 +1,114 @@
 routing {
+    # ------------------------------------------------------------------
+    # 第 0 步：本地自保 —— 去路由器自身 / 私网地址的流量必须直连，
+    # 否则会被透明代理收到 fallback: Final 走代理，9527 页面打不开。
+    # 53 端口除外，留给 honk 自己的 DNS 接管。
+    # ------------------------------------------------------------------
     dip(geoip: private) && !dport(53) -> direct(must)
+    dip(224.0.0.0/3, 'ff00::/8') -> direct(must)
+
+    # AltStore 直连
     domain(full: apps.altstore.io) -> direct
+
+    # ------------------------------------------------------------------
+    # 第 1 步：按端口直连（不看域名、不看 IP）
+    # ------------------------------------------------------------------
+    # 公司 aTrust VPN 外层隧道端口
     dport(441) -> direct(must)
+    # DoT 端口直接 block
     dport(853) -> block
-    domain(suffix: mmbiz.qpic.cn,suffix: mmcard.qpic.cn,suffix: qpic.cn,suffix: qlogo.cn,suffix: gtimg.com,suffix: weixin.qq.com,suffix: wechatpay.cn,suffix: wxgateway.com,suffix: servicewechat.com,suffix: mmbiz.qcloudimg.com) -> direct
+
+    # ------------------------------------------------------------------
+    # 第 2 步：微信 —— 全量域名直连
+    # ------------------------------------------------------------------
+    domain(
+        suffix: mmbiz.qpic.cn,
+        suffix: mmcard.qpic.cn,
+        suffix: qpic.cn,
+        suffix: qlogo.cn,
+        suffix: gtimg.com,
+        suffix: weixin.qq.com,
+        suffix: wechatpay.cn,
+        suffix: wxgateway.com,
+        suffix: servicewechat.com,
+        suffix: mmbiz.qcloudimg.com
+    ) -> direct
+
+    # ------------------------------------------------------------------
+    # 第 3 步：Apple —— APNs 推送 + 全量 Apple 域名直连
+    # ------------------------------------------------------------------
     domain(suffix: push.apple.com) && l4proto(tcp) && dport(5223, 443) -> direct
-    dip(17.249.0.0/16,17.252.0.0/16,17.57.144.0/22,17.188.128.0/18,17.188.20.0/23) && l4proto(tcp) && dport(5223, 443) -> direct
+    dip(
+        17.249.0.0/16,
+        17.252.0.0/16,
+        17.57.144.0/22,
+        17.188.128.0/18,
+        17.188.20.0/23
+    ) && l4proto(tcp) && dport(5223, 443) -> direct
     domain(geosite: apple) -> direct
+
+    # ------------------------------------------------------------------
+    # 第 4 步：通用国内 IP 直连
+    # 注意：第 2 行是第 1 行的子集，已被第 1 行覆盖，留着无害但不起作用，
+    # 想删只删第 2 行，别动第 1 行。
+    # ------------------------------------------------------------------
     dip(geoip: cn) -> direct
     dip(geoip: cn) && dport(53) -> direct
-    domain(suffix: imoulife.com,suffix: imou.com,suffix: lechange.cn,suffix: dahuatech.com,suffix: aliyuncs.com,suffix: umeng.com,suffix: cmpassport.com,suffix: cl2m.cn,suffix: cl2009.com) -> direct
+
+    # ------------------------------------------------------------------
+    # 第 5 步：摄像头 / SDK —— 大华、乐橙 + SDK 域名直连
+    # ------------------------------------------------------------------
+    domain(
+        suffix: imoulife.com,
+        suffix: imou.com,
+        suffix: lechange.cn,
+        suffix: dahuatech.com,
+        suffix: aliyuncs.com,
+        suffix: umeng.com,
+        suffix: cmpassport.com,
+        suffix: cl2m.cn,
+        suffix: cl2009.com
+    ) -> direct
+
+    # ------------------------------------------------------------------
+    # 第 6 步：OPPO 直连
+    # ------------------------------------------------------------------
     domain(geosite: oppo) -> direct
     domain(suffix: myoas.com, suffix: oppoit.com) -> direct
+
+    # ------------------------------------------------------------------
+    # 第 7 步：指定域名走指定组
+    # ------------------------------------------------------------------
+    # ImmortalWrt 官网走代理
     domain(suffix: immortalwrt.org) -> Proxy
+    # 机场域名走 Google 组
     domain(suffix: pqjc.site) -> Google
+    # 谷歌中国区接口走 Google 组
     domain(suffix: googleapis.cn, suffix: xn--ngstr-lra8j.com) -> Google
+    # AI 类走 AI 组
     domain(suffix: withgoogle.com, suffix: notebooklm.google, geosite: category-ai-!cn) -> AI
+
+    # ------------------------------------------------------------------
+    # 第 8 步：没有域名的 IP 流量（只剩 IP 时才到这里）
+    # ------------------------------------------------------------------
     dip(geoip: twitter) -> Twitter
     dip(geoip: telegram) -> Telegram
+
+    # ------------------------------------------------------------------
+    # 第 9 步：按 geosite 分流（有域名的流量）
+    # ------------------------------------------------------------------
     domain(geosite: twitter) -> Twitter
     domain(geosite: youtube) -> YouTube
     domain(geosite: google) -> Google
     domain(geosite: github) -> Github
     domain(geosite: microsoft@cn) -> direct
     domain(geosite: telegram) -> Telegram
+
+    # ------------------------------------------------------------------
+    # 第 10 步：通用域名分流
+    # ------------------------------------------------------------------
     domain(geosite: cn, geosite: geolocation-cn) -> direct
     domain(geosite: geolocation-!cn) -> Proxy
+
     fallback: Final
 }
