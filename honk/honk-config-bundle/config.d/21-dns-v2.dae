@@ -7,7 +7,6 @@ dns {
     upstream {
         # 国内 
         ispdns: 'udp://210.21.196.6:53' -> direct
-        alidns: 'udp://223.5.5.5:53' -> direct
         dnspod: 'udp://119.29.29.29:53' -> direct
         # 海外 
         cloudflare: 'https://1.1.1.1/dns-query?tls_server_name=cloudflare-dns.com' -> Proxy
@@ -16,7 +15,7 @@ dns {
     resolver {
         # 国内负载均衡
         cn_direct {
-            upstream: fallback(ispdns, alidns, dnspod, wait: 150ms)
+            upstream: fallback(ispdns, dnspod, wait: 150ms)
             ttl: 60..600
         }
         # 海外负载均衡
