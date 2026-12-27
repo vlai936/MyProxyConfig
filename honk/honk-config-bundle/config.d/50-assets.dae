@@ -5,5 +5,8 @@ assets {
         geosite: 'https://gh-proxy.com/https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/release/geosite.dat'
         geoip: 'https://gh-proxy.com/https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/release/geoip.dat'
         route: direct
+        auto_update: true
+        cron: '0 3 * * *'
+        checksum: true
     }
 }
