@@ -1,0 +1,13 @@
+assets {
+    route: direct
+    subscription {
+        ua: 'clash.meta/1.19.30'
+        interval: 0s
+        cache: false
+    }
+    geodata {
+        geosite: 'https://gh-proxy.com/https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/release/geosite.dat'
+        geoip: 'https://gh-proxy.com/https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/release/geoip.dat'
+        route: direct
+    }
+}

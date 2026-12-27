@@ -1,0 +1,5 @@
+# honk V1 main configuration entry
+# All modular configuration files are loaded in lexical order.
+include {
+    config.d/*.dae
+}

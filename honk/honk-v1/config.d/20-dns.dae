@@ -1,0 +1,32 @@
+dns {
+    ipversion_prefer: 4
+    upstream {
+        remote: 'https://8.8.8.8/dns-query?tls_server_name=dns.google' -> Proxy
+        local: 'udp://210.21.196.6:53' -> direct
+    }
+    routing {
+        request {
+            qtype(https, svcb) -> reject
+            qtype(aaaa) -> reject
+            # sip(192.168.2.107/32) -> local
+            qname(suffix: immortalwrt.org) -> remote
+            qname(suffix: imoulife.com, suffix: imou.com, suffix: lechange.cn, suffix: dahuatech.com) -> local
+            # Apple 直连
+            qname(full: identity.apple.com, suffix: push.apple.com, keyword: apple.com.edgekey.net) -> local
+            qname(suffix: myoas.com, suffix: oppoit.com) -> local
+            qname(suffix: dasho.pqjc.site) -> remote
+            qname(suffix: mmbiz.qpic.cn) -> local
+            qname(suffix: mmbiz2.qpic.cn) -> local
+            qname(suffix: mmbiz.qcloudimg.com) -> local
+            qname(suffix: googleapis.cn, suffix: xn--ngstr-lra8j.com) -> remote
+            qname(geosite: oppo) -> local
+            qname(geosite: cn, geosite: microsoft@cn, geosite: apple@cn, geosite: private) -> local
+            qname(geosite: geolocation-!cn) -> remote
+            fallback: remote
+        }
+        response {
+            upstream(remote) && ip(geoip: cn) -> local
+            fallback: accept
+        }
+    }
+}

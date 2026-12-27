@@ -1,0 +1,13 @@
+# honk 合并测试版 /etc/honk/config.dae
+
+node {
+    subproxy: 'socks5://192.168.2.107:1082'
+}
+subscription {
+    sub: 'https://xx/xx' {
+        ua: 'clash.meta/1.19.30'
+        interval: 12h
+        cache: true
+        route: SubDownload
+    }
+}

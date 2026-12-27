@@ -1,0 +1,29 @@
+routing {
+    # sip(192.168.2.107/32) && !dport(53, 853) -> direct(must)
+    # ImmortalWrt 走代理
+    domain(regex: '(^|\.)immortalwrt\.org$') -> Google
+    # Apple 直连
+    domain(full: identity.apple.com, regex: '(^|\.)push\.apple\.com$', keyword: apple.com.edgekey.net) -> direct
+    dip(17.0.0.0/8) -> direct
+    dip(geoip: private, geoip: cn) && !dport(53, 853) -> direct(must)
+    dport(853) -> block
+    # 大华 / 乐橙摄像头直连
+    domain(regex: '(^|\.)imoulife\.com$', regex: '(^|\.)imou\.com$', regex: '(^|\.)lechange\.cn$', regex: '(^|\.)dahuatech\.com$') -> direct
+    # OPPO 直连
+    domain(geosite: oppo) -> direct
+    domain(regex: '(^|\.)myoas\.com$', regex: '(^|\.)oppoit\.com$') -> direct
+    domain(suffix: pqjc.site) -> Google
+    domain(regex: '(^|\.)mmbiz\.qpic\.cn$', regex: '(^|\.)mmbiz2\.qpic\.cn$', regex: '(^|\.)mmbiz\.qcloudimg\.com$', regex: '(^|\.)mp\.weixin\.qq\.com$') -> direct
+    domain(regex: '(^|\.)googleapis\.cn$', regex: '(^|\.)xn--ngstr-lra8j\.com$') -> Google
+    domain(regex: '(^|\.)withgoogle\.com$', regex: '(^|\.)notebooklm\.google$', geosite: category-ai-!cn) -> AI
+    domain(geosite: youtube) -> YouTube
+    domain(geosite: google) -> Google
+    domain(geosite: github) -> Github
+    domain(geosite: microsoft@cn) -> direct
+    domain(geosite: apple@cn) -> direct
+    domain(geosite: telegram) -> Telegram
+    domain(geosite: cn, geosite: geolocation-cn) -> direct
+    domain(geosite: geolocation-!cn) -> Proxy
+    dip(geoip: telegram) -> Telegram
+    fallback: Final
+}

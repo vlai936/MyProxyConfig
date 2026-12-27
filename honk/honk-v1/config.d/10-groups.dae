@@ -1,0 +1,80 @@
+group {
+    JP {
+        filter: name(regex: '🇯🇵|日本|Japan|JP|东京|大阪') && !name(keyword: '0.1倍')
+        policy: urltest
+        final: Final
+    }
+    HK {
+        filter: name(regex: '🇭🇰|香港|Hong Kong|HK')
+        policy: urltest
+        final: Final
+    }
+    US {
+        filter: name(regex: '🇺🇸|美国|United States|USA|US|洛杉矶|纽约|芝加哥|达拉斯|西雅图|硅谷|美西|美东')
+        policy: urltest
+        final: Final
+    }
+    SG {
+        filter: name(regex: '🇸🇬|新加坡|Singapore|SG')
+        policy: urltest
+        final: Final
+    }
+    TW {
+        filter: name(regex: '🇹🇼|台湾|Taiwan|台北|TW')
+        policy: urltest
+        final: Final
+    }
+    KR {
+        filter: name(regex: '🇰🇷|韩国|Korea|首尔|KR')
+        policy: urltest
+        final: Final
+    }
+    Proxy {
+        filter: group('JP', 'HK', 'US', 'SG', 'TW', 'KR')
+        policy: selector
+        default: 'JP'
+        final: Final
+    }
+    AI {
+        filter: group('JP', 'HK', 'US', 'SG', 'TW', 'KR')
+        policy: selector
+        default: 'JP'
+        final: Final
+    }
+    YouTube {
+        filter: group('JP', 'HK', 'US', 'SG', 'TW', 'KR')
+        policy: selector
+        default: 'US'
+        final: Final
+    }
+    Google {
+        filter: group('JP', 'HK', 'US', 'SG', 'TW', 'KR')
+        policy: selector
+        default: 'US'
+        final: Final
+    }
+    Github {
+        filter: group('JP', 'HK', 'US', 'SG', 'TW', 'KR')
+        policy: selector
+        default: 'JP'
+        final: Final
+    }
+    Telegram {
+        filter: group('JP', 'HK', 'US', 'SG', 'TW', 'KR')
+        policy: selector
+        default: 'JP'
+        final: Final
+    }
+    SubDownload {
+        filter: name('subproxy')
+        filter: group('Proxy')
+        policy: fallback
+        idle_timeout: 0
+        final: direct
+    }
+    Final {
+        filter: group('JP', 'HK', 'US', 'SG', 'TW', 'KR')
+        policy: urltest
+        final: block
+    }
+}

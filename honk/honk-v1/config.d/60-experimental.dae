@@ -1,0 +1,13 @@
+experimental {
+    native_api {
+        enabled: true
+        listen: '192.168.2.1:9527'
+        password_auth: true
+        config_write: true
+        ui: embedded
+    }
+    cache_file {
+        enabled: true
+        store_dns: true
+    }
+}

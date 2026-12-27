@@ -1,0 +1,17 @@
+global {
+    lan_interface: eth1
+    wan_interface: eth0
+    data_dir: '/etc/honk'
+    dial_mode: domain
+    tls_implementation: utls
+    bootstrap_resolver: '210.21.196.6:53'
+    udp_check_dns: 'dns.google:53', '8.8.8.8'
+    tcp_check_url: 'https://www.gstatic.com/generate_204'
+    tcp_check_http_method: HEAD
+    log_level: error
+    log_file: 'honk.log'
+    store_subscribe: true
+    nfqueue_enable: true
+    check_interval: 150s
+    check_tolerance: 50ms
+}
