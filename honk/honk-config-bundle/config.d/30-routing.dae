@@ -1,0 +1,30 @@
+routing {
+    dip(geoip: private) && !dport(53) -> direct(must)
+    domain(full: apps.altstore.io) -> direct
+    dport(441) -> direct(must)
+    dport(853) -> block
+    domain(suffix: mmbiz.qpic.cn,suffix: mmcard.qpic.cn,suffix: qpic.cn,suffix: qlogo.cn,suffix: gtimg.com,suffix: weixin.qq.com,suffix: wechatpay.cn,suffix: wxgateway.com,suffix: servicewechat.com,suffix: mmbiz.qcloudimg.com) -> direct
+    domain(suffix: push.apple.com) && l4proto(tcp) && dport(5223, 443) -> direct
+    dip(17.249.0.0/16,17.252.0.0/16,17.57.144.0/22,17.188.128.0/18,17.188.20.0/23) && l4proto(tcp) && dport(5223, 443) -> direct
+    domain(geosite: apple) -> direct
+    dip(geoip: cn) -> direct
+    dip(geoip: cn) && dport(53) -> direct
+    domain(suffix: imoulife.com,suffix: imou.com,suffix: lechange.cn,suffix: dahuatech.com,suffix: aliyuncs.com,suffix: umeng.com,suffix: cmpassport.com,suffix: cl2m.cn,suffix: cl2009.com) -> direct
+    domain(geosite: oppo) -> direct
+    domain(suffix: myoas.com, suffix: oppoit.com) -> direct
+    domain(suffix: immortalwrt.org) -> Proxy
+    domain(suffix: pqjc.site) -> Google
+    domain(suffix: googleapis.cn, suffix: xn--ngstr-lra8j.com) -> Google
+    domain(suffix: withgoogle.com, suffix: notebooklm.google, geosite: category-ai-!cn) -> AI
+    dip(geoip: twitter) -> Twitter
+    dip(geoip: telegram) -> Telegram
+    domain(geosite: twitter) -> Twitter
+    domain(geosite: youtube) -> YouTube
+    domain(geosite: google) -> Google
+    domain(geosite: github) -> Github
+    domain(geosite: microsoft@cn) -> direct
+    domain(geosite: telegram) -> Telegram
+    domain(geosite: cn, geosite: geolocation-cn) -> direct
+    domain(geosite: geolocation-!cn) -> Proxy
+    fallback: Final
+}

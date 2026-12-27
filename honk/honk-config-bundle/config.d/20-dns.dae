@@ -1,0 +1,47 @@
+dns {
+    ipversion_prefer: 4
+    upstream {
+        remote: 'https://dns.google/dns-query' -> Proxy
+        local: 'udp://210.21.196.6:53' -> direct
+    }
+    routing {
+        request {
+            # 禁止 HTTPS / SVCB 记录
+            qtype(https, svcb) -> reject
+            # 禁止 IPv6 DNS 查询
+            qtype(aaaa) -> reject
+            # ImmortalWrt
+            qname(suffix: immortalwrt.org) -> remote
+            # 大华 / 乐橙
+            qname(suffix: imoulife.com, suffix: imou.com, suffix: lechange.cn, suffix: dahuatech.com) -> local
+            # Apple
+            qname(full: identity.apple.com, suffix: push.apple.com, keyword: apple.com.edgekey.net, geosite: apple) -> local
+            # OPPO
+            qname(suffix: myoas.com, suffix: oppoit.com, geosite: oppo) -> local
+            # 微信
+            qname(suffix: mmbiz.qpic.cn, suffix: mmbiz2.qpic.cn, suffix: qpic.cn, suffix: qlogo.cn, suffix: gtimg.com, suffix: weixin.qq.com, suffix: wechatpay.cn, suffix: wxgateway.com, suffix: servicewechat.com, suffix: mmbiz.qcloudimg.com) -> local
+            # Google
+            qname(suffix: pqjc.site, suffix: googleapis.cn, suffix: xn--ngstr-lra8j.com, geosite: google) -> remote
+            # AI
+            qname(suffix: withgoogle.com, suffix: notebooklm.google, geosite: category-ai-!cn) -> remote
+            # YouTube
+            qname(geosite: youtube) -> remote
+            # GitHub
+            qname(geosite: github) -> remote
+            # Twitter
+            qname(geosite: twitter) -> remote
+            # Telegram
+            qname(geosite: telegram) -> remote
+            # 中国大陆 / 国内微软 / 国内 Apple / 私有域名
+            qname(geosite: cn, geosite: microsoft@cn, geosite: apple@cn, geosite: private) -> local
+            # 其他境外域名
+            qname(geosite: geolocation-!cn) -> remote
+            # 默认 DNS
+            fallback: remote
+        }
+        response {
+            upstream(remote) && ip(geoip: cn) -> local
+            fallback: accept
+        }
+    }
+}

@@ -1,0 +1,67 @@
+dns {
+    use_host: true
+    ipversion_prefer: 4
+    cache {
+        size: 10000
+    }
+    upstream {
+        # 国内 
+        ispdns: 'udp://210.21.196.6:53' -> direct
+        alidns: 'udp://223.5.5.5:53' -> direct
+        dnspod: 'udp://119.29.29.29:53' -> direct
+        # 海外 
+        cloudflare: 'https://1.1.1.1/dns-query?tls_server_name=cloudflare-dns.com' -> Proxy
+        googledns: 'https://8.8.8.8/dns-query?tls_server_name=dns.google' -> Proxy
+    }
+    resolver {
+        # 国内负载均衡
+        cn_direct {
+            upstream: fallback(ispdns, alidns, dnspod, wait: 150ms)
+            ttl: 60..600
+        }
+        # 海外负载均衡
+        overseas {
+            upstream: fallback(cloudflare, googledns, wait: 200ms)
+        }
+        smart_cn: fallback(cn_direct, overseas, accept: resp_ip(geoip: cn))
+    }
+    node_host {
+        subtag('pqjc') -> dnspod
+    }
+    routing {
+        # 禁止 HTTPS / SVCB 记录
+        qtype(https, svcb) -> reject(nodata)
+        # 广告域名直接 NXDOMAIN
+        qname(geosite: category-ads-all) -> reject(nxdomain)
+        # 禁止 IPv6 DNS 查询
+        qtype(aaaa) -> reject(nodata)
+        # ImmortalWrt
+        qname(suffix: immortalwrt.org) -> overseas
+        # 大华 / 乐橙
+        qname(suffix: imoulife.com, suffix: imou.com, suffix: lechange.cn, suffix: dahuatech.com) -> cn_direct
+        # Apple
+        qname(full: identity.apple.com, suffix: push.apple.com, keyword: apple.com.edgekey.net, geosite: apple) -> cn_direct
+        # OPPO
+        qname(suffix: myoas.com, suffix: oppoit.com, geosite: oppo) -> cn_direct
+        # 微信
+        qname(suffix: mmbiz.qpic.cn, suffix: mmbiz2.qpic.cn, suffix: qpic.cn, suffix: qlogo.cn, suffix: gtimg.com, suffix: weixin.qq.com, suffix: wechatpay.cn, suffix: wxgateway.com, suffix: servicewechat.com, suffix: mmbiz.qcloudimg.com) -> cn_direct
+        # Google
+        qname(suffix: pqjc.site, suffix: googleapis.cn, suffix: xn--ngstr-lra8j.com, geosite: google) -> overseas
+        # AI
+        qname(suffix: withgoogle.com, suffix: notebooklm.google, geosite: category-ai-!cn) -> overseas
+        # YouTube
+        qname(geosite: youtube) -> overseas
+        # GitHub
+        qname(geosite: github) -> overseas
+        # Twitter
+        qname(geosite: twitter) -> overseas
+        # Telegram
+        qname(geosite: telegram) -> overseas
+        # 中国大陆 / 国内微软 / 国内 Apple / 私有域名
+        qname(geosite: cn, geosite: microsoft@cn, geosite: apple@cn, geosite: private) -> cn_direct
+        # 其他境外域名
+        qname(geosite: geolocation-!cn) -> overseas
+        # 默认 DNS
+        fallback: smart_cn
+    }
+}

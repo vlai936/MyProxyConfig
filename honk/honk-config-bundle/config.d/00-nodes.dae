@@ -1,0 +1,17 @@
+# Subscription-only SOCKS5 nodes.
+# These nodes are used only by the subscription download route.
+
+node {
+    subproxy1: 'socks5://192.168.2.107:1082'
+    subproxy2: 'socks5://192.168.2.1:7893'
+}
+
+
+subscription {
+    pqjc: 'https://<YOUR_SUBSCRIPTION_URL>' {
+        ua: 'clash.meta/1.19.30'
+        interval: 2h
+        cache: true
+        route: SubDownload
+    }
+}
